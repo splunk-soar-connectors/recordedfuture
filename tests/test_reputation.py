@@ -21,7 +21,9 @@ BASE_URL = "http://localhost:8089/phantom"
 JSON_HEADERS = {"Content-Type": "application/json"}
 
 # Reputation response is a list; handler pops the first element
-MOCKED_REPUTATION_RESPONSE = [{"id": "ip:1.2.3.4", "name": "1.2.3.4", "riskscore": 75, "rulecount": 3, "maxrules": 10}]
+MOCKED_REPUTATION_RESPONSE = [
+    {"id": "ip:1.2.3.4", "name": "1.2.3.4", "riskscore": 75, "rulecount": 3, "maxrules": 10}
+]
 
 
 def test_ip_reputation_success(rf_connector, requests_mock):
@@ -60,7 +62,15 @@ def test_domain_reputation_success(rf_connector, requests_mock):
 
     requests_mock.post(
         f"{BASE_URL}/lookup/reputation",
-        json=[{"id": "domain:evil.com", "name": "evil.com", "riskscore": 90, "rulecount": 5, "maxrules": 10}],
+        json=[
+            {
+                "id": "domain:evil.com",
+                "name": "evil.com",
+                "riskscore": 90,
+                "rulecount": 5,
+                "maxrules": 10,
+            }
+        ],
         headers=JSON_HEADERS,
         additional_matcher=lambda req: req.json() == {"domain": "evil.com"},
     )
@@ -82,7 +92,15 @@ def test_url_reputation_success(rf_connector, requests_mock):
 
     requests_mock.post(
         f"{BASE_URL}/lookup/reputation",
-        json=[{"id": "url:http://evil.com/malware", "name": "http://evil.com/malware", "riskscore": 60, "rulecount": 2, "maxrules": 10}],
+        json=[
+            {
+                "id": "url:http://evil.com/malware",
+                "name": "http://evil.com/malware",
+                "riskscore": 60,
+                "rulecount": 2,
+                "maxrules": 10,
+            }
+        ],
         headers=JSON_HEADERS,
         additional_matcher=lambda req: req.json() == {"url": "http://evil.com/malware"},
     )
@@ -105,7 +123,15 @@ def test_file_reputation_success(rf_connector, requests_mock):
 
     requests_mock.post(
         f"{BASE_URL}/lookup/reputation",
-        json=[{"id": "hash:test-file-hash-xyz", "name": "test-file-hash-xyz", "riskscore": 50, "rulecount": 1, "maxrules": 10}],
+        json=[
+            {
+                "id": "hash:test-file-hash-xyz",
+                "name": "test-file-hash-xyz",
+                "riskscore": 50,
+                "rulecount": 1,
+                "maxrules": 10,
+            }
+        ],
         headers=JSON_HEADERS,
         additional_matcher=lambda req: req.json() == {"hash": "test-file-hash-xyz"},
     )
@@ -181,7 +207,9 @@ def test_ip_reputation_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/lookup/reputation", status_code=500, json={"message": "Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/lookup/reputation", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 

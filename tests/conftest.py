@@ -26,7 +26,11 @@ pytest_plugins = ["splunk-soar-connectors"]
 @pytest.fixture(scope="function")
 def rf_connector(monkeypatch):
     connector = configure_connector(
-        RecordedfutureConnector, {"recordedfuture_base_url": "http://localhost:8089/phantom", "recordedfuture_api_token": "dummy_token"}
+        RecordedfutureConnector,
+        {
+            "recordedfuture_base_url": "http://localhost:8089/phantom",
+            "recordedfuture_api_token": "dummy_token",
+        },
     )()
 
     # Mirroring the actual methods of the connector
@@ -39,6 +43,10 @@ def rf_connector(monkeypatch):
     def mocked_save_progress(*args, **kwargs):
         return orig_save_progress(*args, **kwargs)
 
-    monkeypatch.setattr(connector, "save_container", mock.MagicMock(side_effect=mocked_save_container))
-    monkeypatch.setattr(connector, "save_progress", mock.MagicMock(side_effect=mocked_save_progress))
+    monkeypatch.setattr(
+        connector, "save_container", mock.MagicMock(side_effect=mocked_save_container)
+    )
+    monkeypatch.setattr(
+        connector, "save_progress", mock.MagicMock(side_effect=mocked_save_progress)
+    )
     return connector

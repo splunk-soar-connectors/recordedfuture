@@ -79,7 +79,9 @@ def test_on_poll_leaked_creds_poll_now_no_container_count_no_detections_consent_
         "http://localhost:8089/phantom/identity/on_poll",
         json={"detections": []},
         headers={"Content-Type": "application/json", "X-RFToken": "dummy_token"},
-        additional_matcher=mk_match_payload({"filter": {"domains": ["domain1", "domain2"], "novel_only": None}, "limit": 100}),
+        additional_matcher=mk_match_payload(
+            {"filter": {"domains": ["domain1", "domain2"], "novel_only": None}, "limit": 100}
+        ),
     )
     requests_mock.post(
         "http://localhost:8089/phantom/identity/consent",
@@ -107,7 +109,9 @@ def test_on_poll_leaked_creds_poll_now_no_container_count_no_detections_consent_
 
 
 @freezegun.freeze_time("2025-06-16 12:05:01", tz_offset=0)
-def test_on_poll_leaked_creds_poll_now_container_count_set_with_detections(rf_connector: RecordedfutureConnector, requests_mock):
+def test_on_poll_leaked_creds_poll_now_container_count_set_with_detections(
+    rf_connector: RecordedfutureConnector, requests_mock
+):
     in_json: InputJSON = {
         "action": "on_poll",
         "identifier": "on_poll",
@@ -123,7 +127,9 @@ def test_on_poll_leaked_creds_poll_now_container_count_set_with_detections(rf_co
         "http://localhost:8089/phantom/identity/on_poll",
         json={"detections": [{"name": "container 1"}, {"name": "container 2"}]},
         headers={"Content-Type": "application/json", "X-RFToken": "dummy_token"},
-        additional_matcher=mk_match_payload({"filter": {"domains": ["domain1", "domain2"], "novel_only": True}, "limit": 5}),
+        additional_matcher=mk_match_payload(
+            {"filter": {"domains": ["domain1", "domain2"], "novel_only": True}, "limit": 5}
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -156,7 +162,14 @@ def test_on_poll_leaked_creds_poll_now_container_count_set_with_detections(rf_co
         (
             {"on_poll_leaked_credentials_domains": "domain1,domain2"},
             {"leaked_creds_consent_given": True},
-            {"filter": {"created": {"gte": None}, "domains": ["domain1", "domain2"], "novel_only": None}, "limit": 100},
+            {
+                "filter": {
+                    "created": {"gte": None},
+                    "domains": ["domain1", "domain2"],
+                    "novel_only": None,
+                },
+                "limit": 100,
+            },
         ),
         (
             {
@@ -166,12 +179,23 @@ def test_on_poll_leaked_creds_poll_now_container_count_set_with_detections(rf_co
                 "first_max_count": 123,
             },
             {"first_run": True, "leaked_creds_consent_given": True},
-            {"filter": {"created": {"gte": "2025-06-15T13:05:01+01:00"}, "domains": ["domain1", "domain2"], "novel_only": False}, "limit": 123},
+            {
+                "filter": {
+                    "created": {"gte": "2025-06-15T13:05:01+01:00"},
+                    "domains": ["domain1", "domain2"],
+                    "novel_only": False,
+                },
+                "limit": 123,
+            },
         ),
     ],
 )
 def test_on_poll_leaked_creds_first_run_with_detections(
-    config: dict, state: dict, expected_payload: dict, rf_connector: RecordedfutureConnector, requests_mock
+    config: dict,
+    state: dict,
+    expected_payload: dict,
+    rf_connector: RecordedfutureConnector,
+    requests_mock,
 ):
     in_json: InputJSON = {
         "action": "on_poll",
@@ -222,7 +246,14 @@ def test_on_poll_leaked_creds_first_run_with_detections(
         (
             {"on_poll_leaked_credentials_domains": "domain1,domain2"},
             {"first_run": False, "leaked_creds_consent_given": True},
-            {"filter": {"created": {"gte": None}, "domains": ["domain1", "domain2"], "novel_only": None}, "limit": 100},
+            {
+                "filter": {
+                    "created": {"gte": None},
+                    "domains": ["domain1", "domain2"],
+                    "novel_only": None,
+                },
+                "limit": 100,
+            },
         ),
         (
             {
@@ -231,7 +262,11 @@ def test_on_poll_leaked_creds_first_run_with_detections(
                 "on_poll_leaked_credentials_created_after": "2025-06-15T13:05:01+01:00",
                 "max_count": 234,
             },
-            {"first_run": False, "last_leaked_credentials_fetch_time": "2025-06-16T13:05:01+00:00", "leaked_creds_consent_given": True},
+            {
+                "first_run": False,
+                "last_leaked_credentials_fetch_time": "2025-06-16T13:05:01+00:00",
+                "leaked_creds_consent_given": True,
+            },
             {
                 "filter": {
                     "created": {"gte": "2025-06-16T13:05:01+00:00"},
@@ -261,7 +296,11 @@ def test_on_poll_leaked_creds_first_run_with_detections(
     ],
 )
 def test_on_poll_leaked_creds_not_first_run_with_detections(
-    config: dict, state: dict, expected_payload: dict, rf_connector: RecordedfutureConnector, requests_mock
+    config: dict,
+    state: dict,
+    expected_payload: dict,
+    rf_connector: RecordedfutureConnector,
+    requests_mock,
 ):
     in_json: InputJSON = {
         "action": "on_poll",

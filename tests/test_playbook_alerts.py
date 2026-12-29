@@ -33,7 +33,10 @@ def test_playbook_alerts_search_success(rf_connector, requests_mock):
         f"{BASE_URL}/playbook_alert/search",
         json={"alerts": [{"id": "pa001", "category": "domain_abuse"}]},
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json().get("categories") == ["domain_abuse"] and req.json().get("statuses") == ["New"],
+        additional_matcher=lambda req: (
+            req.json().get("categories") == ["domain_abuse"]
+            and req.json().get("statuses") == ["New"]
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -72,7 +75,9 @@ def test_playbook_alerts_search_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/playbook_alert/search", status_code=500, json={"message": "Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/playbook_alert/search", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -110,7 +115,9 @@ def test_playbook_alert_details_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.get(f"{BASE_URL}/playbook_alert/nonexistent", status_code=404, json={"message": "Not Found"})
+    requests_mock.get(
+        f"{BASE_URL}/playbook_alert/nonexistent", status_code=404, json={"message": "Not Found"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -123,7 +130,14 @@ def test_update_playbook_alert_success(rf_connector, requests_mock):
         "action": "update playbook alert",
         "identifier": "update_playbook_alert",
         "config": {},
-        "parameters": [{"alert_id": "pa001", "status": "In Progress", "priority": "High", "log_message": "Under investigation"}],
+        "parameters": [
+            {
+                "alert_id": "pa001",
+                "status": "In Progress",
+                "priority": "High",
+                "log_message": "Under investigation",
+            }
+        ],
         "environment_variables": {},
     }
 
@@ -149,7 +163,9 @@ def test_update_playbook_alert_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.put(f"{BASE_URL}/playbook_alert/pa001", status_code=403, json={"message": "Forbidden"})
+    requests_mock.put(
+        f"{BASE_URL}/playbook_alert/pa001", status_code=403, json={"message": "Forbidden"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 

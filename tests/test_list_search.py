@@ -103,7 +103,9 @@ def test_list_search_output_schema_declares_all_scalar_response_fields():
     """The action output schema should expose all scalar fields from the list response."""
     manifest_path = Path(__file__).resolve().parents[1] / "recordedfuture.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    list_search_action = next(action for action in manifest["actions"] if action["identifier"] == "list_search")
+    list_search_action = next(
+        action for action in manifest["actions"] if action["identifier"] == "list_search"
+    )
     declared_paths = {field["data_path"] for field in list_search_action["output"]}
     expected_paths = {
         "action_result.data.*.id",
@@ -203,7 +205,10 @@ def test_list_search_by_list_id_url_encoding_matches_list_details(rf_connector, 
     requests_mock.get(expected_url, json=MOCKED_LIST_INFO, headers=JSON_HEADERS)
 
     requested_urls = []
-    for action_name, identifier in (("list search", "list_search"), ("list details", "list_details")):
+    for action_name, identifier in (
+        ("list search", "list_search"),
+        ("list details", "list_details"),
+    ):
         in_json: InputJSON = {
             "action": action_name,
             "identifier": identifier,

@@ -39,7 +39,9 @@ def _make_intelligence_in_json(action_name, identifier, param_key, param_value):
 
 
 def test_ip_intelligence_success(rf_connector, requests_mock):
-    in_json: InputJSON = _make_intelligence_in_json("ip intelligence", "ip_intelligence", "ip", "1.2.3.4")
+    in_json: InputJSON = _make_intelligence_in_json(
+        "ip intelligence", "ip_intelligence", "ip", "1.2.3.4"
+    )
 
     requests_mock.post(
         f"{BASE_URL}/lookup/intelligence",
@@ -59,13 +61,17 @@ def test_ip_intelligence_success(rf_connector, requests_mock):
 
 
 def test_domain_intelligence_success(rf_connector, requests_mock):
-    in_json: InputJSON = _make_intelligence_in_json("domain intelligence", "domain_intelligence", "domain", "example.com")
+    in_json: InputJSON = _make_intelligence_in_json(
+        "domain intelligence", "domain_intelligence", "domain", "example.com"
+    )
 
     requests_mock.post(
         f"{BASE_URL}/lookup/intelligence",
         json={"data": {"entity": {"id": "domain:example.com"}, "risk": {}}},
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json() == {"entity_type": "domain", "ioc": "example.com"},
+        additional_matcher=lambda req: (
+            req.json() == {"entity_type": "domain", "ioc": "example.com"}
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -76,7 +82,9 @@ def test_domain_intelligence_success(rf_connector, requests_mock):
 
 def test_file_intelligence_success(rf_connector, requests_mock):
     """File intelligence uses 'hash' as the parameter key."""
-    in_json: InputJSON = _make_intelligence_in_json("file intelligence", "file_intelligence", "hash", "abc123hash")
+    in_json: InputJSON = _make_intelligence_in_json(
+        "file intelligence", "file_intelligence", "hash", "abc123hash"
+    )
 
     requests_mock.post(
         f"{BASE_URL}/lookup/intelligence",
@@ -92,13 +100,17 @@ def test_file_intelligence_success(rf_connector, requests_mock):
 
 
 def test_url_intelligence_success(rf_connector, requests_mock):
-    in_json: InputJSON = _make_intelligence_in_json("url intelligence", "url_intelligence", "url", "http://evil.com")
+    in_json: InputJSON = _make_intelligence_in_json(
+        "url intelligence", "url_intelligence", "url", "http://evil.com"
+    )
 
     requests_mock.post(
         f"{BASE_URL}/lookup/intelligence",
         json={"data": {"entity": {"id": "url:http://evil.com"}, "risk": {}}},
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json() == {"entity_type": "url", "ioc": "http://evil.com"},
+        additional_matcher=lambda req: (
+            req.json() == {"entity_type": "url", "ioc": "http://evil.com"}
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -109,14 +121,19 @@ def test_url_intelligence_success(rf_connector, requests_mock):
 
 def test_vulnerability_intelligence_success(rf_connector, requests_mock):
     in_json: InputJSON = _make_intelligence_in_json(
-        "vulnerability intelligence", "vulnerability_intelligence", "vulnerability", "CVE-2021-44228"
+        "vulnerability intelligence",
+        "vulnerability_intelligence",
+        "vulnerability",
+        "CVE-2021-44228",
     )
 
     requests_mock.post(
         f"{BASE_URL}/lookup/intelligence",
         json={"data": {"entity": {"id": "vulnerability:CVE-2021-44228"}, "risk": {}}},
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json() == {"entity_type": "vulnerability", "ioc": "CVE-2021-44228"},
+        additional_matcher=lambda req: (
+            req.json() == {"entity_type": "vulnerability", "ioc": "CVE-2021-44228"}
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -126,9 +143,15 @@ def test_vulnerability_intelligence_success(rf_connector, requests_mock):
 
 
 def test_ip_intelligence_api_error(rf_connector, requests_mock):
-    in_json: InputJSON = _make_intelligence_in_json("ip intelligence", "ip_intelligence", "ip", "1.2.3.4")
+    in_json: InputJSON = _make_intelligence_in_json(
+        "ip intelligence", "ip_intelligence", "ip", "1.2.3.4"
+    )
 
-    requests_mock.post(f"{BASE_URL}/lookup/intelligence", status_code=500, json={"message": "Internal Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/lookup/intelligence",
+        status_code=500,
+        json={"message": "Internal Server Error"},
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 

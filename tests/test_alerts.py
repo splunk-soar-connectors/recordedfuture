@@ -78,7 +78,9 @@ def test_alert_search_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.get(f"{BASE_URL}/alert/rule/rule123", status_code=500, json={"message": "Server Error"})
+    requests_mock.get(
+        f"{BASE_URL}/alert/rule/rule123", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -119,7 +121,9 @@ def test_alert_lookup_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.get(f"{BASE_URL}/alert/lookup/nonexistent", status_code=404, json={"message": "Not Found"})
+    requests_mock.get(
+        f"{BASE_URL}/alert/lookup/nonexistent", status_code=404, json={"message": "Not Found"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -132,7 +136,9 @@ def test_alert_update_success(rf_connector, requests_mock):
         "action": "alert update",
         "identifier": "alert_update",
         "config": {},
-        "parameters": [{"alert_id": "alert001", "alert_status": "Pending", "alert_note": "Investigating"}],
+        "parameters": [
+            {"alert_id": "alert001", "alert_status": "Pending", "alert_note": "Investigating"}
+        ],
         "environment_variables": {},
     }
 
@@ -140,7 +146,9 @@ def test_alert_update_success(rf_connector, requests_mock):
         f"{BASE_URL}/alert/update",
         json={"success": [{"id": "alert001", "status": "Pending"}]},
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json() == [{"id": "alert001", "status": "Pending", "note": "Investigating"}],
+        additional_matcher=lambda req: (
+            req.json() == [{"id": "alert001", "status": "Pending", "note": "Investigating"}]
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -159,7 +167,9 @@ def test_alert_update_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/alert/update", status_code=500, json={"message": "Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/alert/update", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -180,7 +190,12 @@ def test_alert_rule_search_success(rf_connector, requests_mock):
         f"{BASE_URL}/config/alert/rules",
         json={
             "counts": {"returned": 2, "total": 2},
-            "data": {"results": [{"id": "r1", "title": "Phishing Rule"}, {"id": "r2", "title": "Phishing Advanced"}]},
+            "data": {
+                "results": [
+                    {"id": "r1", "title": "Phishing Rule"},
+                    {"id": "r2", "title": "Phishing Advanced"},
+                ]
+            },
         },
         headers=JSON_HEADERS,
     )

@@ -106,7 +106,14 @@ def test_list_add_entity_success(rf_connector, requests_mock):
         "action": "list add entity",
         "identifier": "list_add-entity",
         "config": {},
-        "parameters": [{"list_id": "abc123", "entity_id": "ip:1.2.3.4", "entity_name": "1.2.3.4", "entity_type": "ip"}],
+        "parameters": [
+            {
+                "list_id": "abc123",
+                "entity_id": "ip:1.2.3.4",
+                "entity_name": "1.2.3.4",
+                "entity_type": "ip",
+            }
+        ],
         "environment_variables": {},
     }
 
@@ -152,7 +159,9 @@ def test_list_add_entity_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/list/abc123/entity/add", status_code=403, json={"message": "Forbidden"})
+    requests_mock.post(
+        f"{BASE_URL}/list/abc123/entity/add", status_code=403, json={"message": "Forbidden"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 

@@ -107,7 +107,11 @@ def test_identity_leaked_credentials_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post("http://localhost:8089/phantom/identity/leaked-credentials", status_code=500, json={"message": "Internal Server Error"})
+    requests_mock.post(
+        "http://localhost:8089/phantom/identity/leaked-credentials",
+        status_code=500,
+        json={"message": "Internal Server Error"},
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 

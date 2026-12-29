@@ -97,7 +97,9 @@ class RecordedfutureConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
             None,
         )
 
@@ -347,7 +349,9 @@ class RecordedfutureConnector(BaseConnector):
         except requests.exceptions.Timeout as e:
             self.error_print("Timeout Exception", dump_object=e)
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, "Timeout error when connecting to server"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Timeout error when connecting to server"
+                ),
                 resp_json,
             )
         except Exception as err:
@@ -439,7 +443,9 @@ class RecordedfutureConnector(BaseConnector):
         # Return success
         self.save_progress("Token is accepted by the API")
 
-        self.save_progress("Connectivity and credentials test passed. You may now close this window")
+        self.save_progress(
+            "Connectivity and credentials test passed. You may now close this window"
+        )
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_intelligence(self, param, ioc, entity_type):
@@ -452,7 +458,9 @@ class RecordedfutureConnector(BaseConnector):
         params = {"entity_type": entity_type, "ioc": ioc}
 
         # make rest call
-        my_ret_val, response = self._make_rest_call("/lookup/intelligence", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/lookup/intelligence", action_result, json=params, method="post"
+        )
 
         self.debug_print(
             "_handle_intelligence",
@@ -502,7 +510,9 @@ class RecordedfutureConnector(BaseConnector):
         params = {category: entity}
 
         # make rest call
-        my_ret_val, response = self._make_rest_call("/lookup/reputation", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/lookup/reputation", action_result, json=params, method="post"
+        )
 
         self.debug_print(
             "_handle_reputation",
@@ -591,7 +601,9 @@ class RecordedfutureConnector(BaseConnector):
 
         if list_id:
             safe_list_id = quote(str(list_id), safe="")
-            my_ret_val, response = self._make_rest_call(f"/list/{safe_list_id}/info", action_result, method="get")
+            my_ret_val, response = self._make_rest_call(
+                f"/list/{safe_list_id}/info", action_result, method="get"
+            )
             self.debug_print(
                 "_handle_list_search",
                 {
@@ -609,7 +621,9 @@ class RecordedfutureConnector(BaseConnector):
             if list_name:
                 params["name"] = UnicodeDammit(escape(list_name)).unicode_markup
 
-            my_ret_val, response = self._make_rest_call("/list/search", action_result, json=params, method="post")
+            my_ret_val, response = self._make_rest_call(
+                "/list/search", action_result, json=params, method="post"
+            )
             self.debug_print(
                 "_handle_list_search",
                 {
@@ -636,7 +650,9 @@ class RecordedfutureConnector(BaseConnector):
             "name": UnicodeDammit(param["list_name"]).unicode_markup,
             "type": UnicodeDammit(param["entity_types"]).unicode_markup,
         }
-        my_ret_val, response = self._make_rest_call("/list/create", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/list/create", action_result, json=params, method="post"
+        )
         self.debug_print(
             "_handle_list_create",
             {
@@ -659,7 +675,9 @@ class RecordedfutureConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(param))
         list_id = UnicodeDammit(param["list_id"]).unicode_markup
         safe_list_id = quote(str(list_id), safe="")
-        my_ret_val, response = self._make_rest_call(f"/list/{safe_list_id}/{info_type}", action_result, method="get")
+        my_ret_val, response = self._make_rest_call(
+            f"/list/{safe_list_id}/{info_type}", action_result, method="get"
+        )
         self.debug_print(
             "_handle_list_details",
             {
@@ -669,7 +687,9 @@ class RecordedfutureConnector(BaseConnector):
                 "response": response,
             },
         )
-        return self._get_list_action_result(action_result=action_result, my_ret_val=my_ret_val, response_obj=response)
+        return self._get_list_action_result(
+            action_result=action_result, my_ret_val=my_ret_val, response_obj=response
+        )
 
     def _handle_manage_list_entities(self, param, action: Literal["add", "remove"]):
         """Add/remove entity to list"""
@@ -686,7 +706,9 @@ class RecordedfutureConnector(BaseConnector):
             "type": (UnicodeDammit(escape(entity_type)).unicode_markup if entity_type else None),
             "id": (UnicodeDammit(escape(entity_id)).unicode_markup if entity_id else None),
         }
-        my_ret_val, response = self._make_rest_call(f"/list/{safe_list_id}/entity/{action}", action_result, json=data, method="post")
+        my_ret_val, response = self._make_rest_call(
+            f"/list/{safe_list_id}/entity/{action}", action_result, json=data, method="post"
+        )
         self.debug_print(
             "_handle_manage_list_entities",
             {
@@ -713,7 +735,11 @@ class RecordedfutureConnector(BaseConnector):
         params = {}
         for i in param.keys():
             if i in param_types:
-                params[i] = [UnicodeDammit(entry.strip()).unicode_markup for entry in param.get(i).split(",") if entry != "None"]
+                params[i] = [
+                    UnicodeDammit(entry.strip()).unicode_markup
+                    for entry in param.get(i).split(",")
+                    if entry != "None"
+                ]
 
         self.save_progress(f"Params found to triage: {params}")
 
@@ -868,9 +894,9 @@ class RecordedfutureConnector(BaseConnector):
             else:
                 param["max_count"] = config.get("max_count", MAX_CONTAINERS)
                 # For all the runs after tge first one we get alerts filtered by update_data instead of create_date.
-                params["last_updated_date"] = self._state.get("last_playbook_alerts_fetch_time") or config.get(
-                    "on_poll_playbook_alert_start_time"
-                )
+                params["last_updated_date"] = self._state.get(
+                    "last_playbook_alerts_fetch_time"
+                ) or config.get("on_poll_playbook_alert_start_time")
 
         # Asset Settings in Asset Configuration allows a negative number
         if int(param["max_count"]) <= 0:
@@ -879,8 +905,16 @@ class RecordedfutureConnector(BaseConnector):
         # Prepare the REST call to get all alerts within the timeframe and with status New
         params["state"] = self._state
         params["limit"] = param.get("max_count", 100)
-        params["categories"] = [el.strip() for el in config.get("on_poll_playbook_alert_type", "").split(",") if el.strip()]
-        params["statuses"] = [el.strip() for el in config.get("on_poll_playbook_alert_status", "").split(",") if el.strip()]
+        params["categories"] = [
+            el.strip()
+            for el in config.get("on_poll_playbook_alert_type", "").split(",")
+            if el.strip()
+        ]
+        params["statuses"] = [
+            el.strip()
+            for el in config.get("on_poll_playbook_alert_status", "").split(",")
+            if el.strip()
+        ]
         params["priorities"] = (
             [el.strip() for el in config["on_poll_playbook_alert_priority"].split(",")]
             if config.get("on_poll_playbook_alert_priority")
@@ -919,12 +953,16 @@ class RecordedfutureConnector(BaseConnector):
                 if phantom.is_fail(ret_val):
                     self.save_progress(f"Error saving containers: {msg}")
                     self.error_print(f"Error saving containers: {msg} -- CID: {cid}")
-                    return action_result.set_status(phantom.APP_ERROR, "Error while trying to add the containers")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Error while trying to add the containers"
+                    )
         except TypeError:
             if containers is False:
                 self.save_progress("Error in API request, please see spawn.log for more details")
             else:
-                self.save_progress("API response provided no new leaked credentials containers to ingest")
+                self.save_progress(
+                    "API response provided no new leaked credentials containers to ingest"
+                )
 
         action_result.set_status(phantom.APP_SUCCESS)
         self._state["last_leaked_credentials_fetch_time"] = datetime.now(tz=UTC).isoformat()
@@ -950,12 +988,16 @@ class RecordedfutureConnector(BaseConnector):
                 if phantom.is_fail(ret_val):
                     self.save_progress(f"Error saving containers: {msg}")
                     self.error_print(f"Error saving containers: {msg} -- CID: {cid}")
-                    return action_result.set_status(phantom.APP_ERROR, "Error while trying to add the containers")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Error while trying to add the containers"
+                    )
         except TypeError:
             if not containers:
                 self.save_progress("Error in API request, please see spawn.log for more details")
             else:
-                self.save_progress("API response provided no new playbook alert containers to ingest")
+                self.save_progress(
+                    "API response provided no new playbook alert containers to ingest"
+                )
 
         action_result.set_status(phantom.APP_SUCCESS)
         self._state["last_playbook_alerts_fetch_time"] = datetime.now().isoformat()
@@ -972,13 +1014,17 @@ class RecordedfutureConnector(BaseConnector):
                 if phantom.is_fail(ret_val):
                     self.save_progress(f"Error saving containers: {msg}")
                     self.debug_print(f"Error saving containers: {msg} -- CID: {cid}")
-                    return action_result.set_status(phantom.APP_ERROR, "Error while trying to add the containers")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Error while trying to add the containers"
+                    )
 
                 # Always update the alerts with new status to ensure that they are not left in limbo
                 # description has string in the format -> "Container created from alert {alert_id}"
                 # we get alert_id from it.
                 params = [{"id": container["description"].split(" ")[4], "status": "Pending"}]
-                my_ret_val, _response = self._make_rest_call("/alert/update", action_result, json=params, method="post")
+                my_ret_val, _response = self._make_rest_call(
+                    "/alert/update", action_result, json=params, method="post"
+                )
 
                 # Something went wrong
                 if phantom.is_fail(my_ret_val):
@@ -987,7 +1033,9 @@ class RecordedfutureConnector(BaseConnector):
             if not containers:
                 self.save_progress("Error in API request, please see spawn.log for more details")
             else:
-                self.save_progress("API response provided no new playbook alert containers to ingest")
+                self.save_progress(
+                    "API response provided no new playbook alert containers to ingest"
+                )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -1022,7 +1070,8 @@ class RecordedfutureConnector(BaseConnector):
                 param["max_count"] = config.get("max_count", MAX_CONTAINERS)
                 # For all the runs after the first one we get alerts filtered by update_data instead of create_date.
                 filter_["created"] = {
-                    "gte": self._state.get("last_leaked_credentials_fetch_time") or config.get("on_poll_leaked_credentials_created_after")
+                    "gte": self._state.get("last_leaked_credentials_fetch_time")
+                    or config.get("on_poll_leaked_credentials_created_after")
                 }
 
         # Asset Settings in Asset Configuration allows a negative number
@@ -1031,7 +1080,11 @@ class RecordedfutureConnector(BaseConnector):
 
         # Prepare the REST call to get all leaked creds within the timeframe
         params["limit"] = param.get("max_count", MAX_CONTAINERS)
-        filter_["domains"] = [el.strip() for el in config.get("on_poll_leaked_credentials_domains").split(",") if el.strip()]
+        filter_["domains"] = [
+            el.strip()
+            for el in config.get("on_poll_leaked_credentials_domains").split(",")
+            if el.strip()
+        ]
         filter_["novel_only"] = config.get("on_poll_leaked_credentials_novel_only")
 
         # Make the rest call
@@ -1092,7 +1145,9 @@ class RecordedfutureConnector(BaseConnector):
             "limit": param.get("max_count", 100),
             "limited_entity_scope": config.get("on_poll_alert_full_alert") != "All entities",
         }
-        params["status"] = [el.strip() for el in config.get("on_poll_alert_status", "").split(",") if el.strip()]
+        params["status"] = [
+            el.strip() for el in config.get("on_poll_alert_status", "").split(",") if el.strip()
+        ]
 
         # Make the rest call
         my_ret_val, containers = self._make_rest_call(
@@ -1138,7 +1193,9 @@ class RecordedfutureConnector(BaseConnector):
         params = {"triggered": timeframe}
 
         # Make rest call
-        my_ret_val, response = self._make_rest_call(f"/alert/rule/{safe_rule_id}", action_result, params=params)
+        my_ret_val, response = self._make_rest_call(
+            f"/alert/rule/{safe_rule_id}", action_result, params=params
+        )
 
         self.debug_print(
             "_handle_alert_search",
@@ -1196,7 +1253,9 @@ class RecordedfutureConnector(BaseConnector):
 
             # Add the response into the data section
             alerts.append(response2)
-            self.save_progress('Alert: "{}" triggered "{}"'.format(response2["title"], response2["triggered"]))
+            self.save_progress(
+                'Alert: "{}" triggered "{}"'.format(response2["title"], response2["triggered"])
+            )
 
         action_result.add_data({"rule": response["data"]["results"][0]["rule"], "alerts": alerts})
 
@@ -1262,7 +1321,9 @@ class RecordedfutureConnector(BaseConnector):
         ]
 
         # Make rest call
-        my_ret_val, response = self._make_rest_call("/alert/update", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/alert/update", action_result, json=params, method="post"
+        )
 
         self.debug_print(
             "_handle_alert_update",
@@ -1314,7 +1375,9 @@ class RecordedfutureConnector(BaseConnector):
             }
 
         # make rest call
-        my_ret_val, response = self._make_rest_call("/config/alert/rules", action_result, params=params)
+        my_ret_val, response = self._make_rest_call(
+            "/config/alert/rules", action_result, params=params
+        )
 
         self.debug_print(
             "_handle_alert_rule_search",
@@ -1354,16 +1417,26 @@ class RecordedfutureConnector(BaseConnector):
         # the action for this param
         action_result = self.add_action_result(ActionResult(param))
         params = {
-            "categories": ([category.strip() for category in param["category"].split(",")] if "category" in param else None),
-            "statuses": ([RF_PLAYBOOK_STATUS_MAP.get(param["status"])] if "status" in param else None),
-            "priorities": ([UnicodeDammit(param["priority"]).unicode_markup] if "priority" in param else None),
+            "categories": (
+                [category.strip() for category in param["category"].split(",")]
+                if "category" in param
+                else None
+            ),
+            "statuses": (
+                [RF_PLAYBOOK_STATUS_MAP.get(param["status"])] if "status" in param else None
+            ),
+            "priorities": (
+                [UnicodeDammit(param["priority"]).unicode_markup] if "priority" in param else None
+            ),
             "limit": param.get("limit", 100),
             "from_date": UnicodeDammit(param.get("from_date", "")).unicode_markup,
             "last_updated_date": UnicodeDammit(param.get("last_updated_date", "")).unicode_markup,
         }
         params = {key: value for key, value in params.items() if value}
         # make rest call
-        my_ret_val, response = self._make_rest_call("/playbook_alert/search", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/playbook_alert/search", action_result, json=params, method="post"
+        )
 
         self.debug_print(
             "_handle_playbook_alert_search",
@@ -1430,7 +1503,9 @@ class RecordedfutureConnector(BaseConnector):
 
         params = {
             "priority": UnicodeDammit(param.get("priority", "")).unicode_markup,
-            "status": UnicodeDammit(RF_PLAYBOOK_STATUS_MAP.get(param.get("status"), "")).unicode_markup,
+            "status": UnicodeDammit(
+                RF_PLAYBOOK_STATUS_MAP.get(param.get("status"), "")
+            ).unicode_markup,
             "log_message": UnicodeDammit(param.get("log_message", "")).unicode_markup,
         }
         params = {key: value for key, value in params.items() if value}
@@ -1470,12 +1545,18 @@ class RecordedfutureConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(param))
         params = {
             "name": UnicodeDammit(param["name"]).unicode_markup,
-            "type": (UnicodeDammit(param["entity_type"]).unicode_markup if "entity_type" in param else None),
+            "type": (
+                UnicodeDammit(param["entity_type"]).unicode_markup
+                if "entity_type" in param
+                else None
+            ),
             "limit": param.get("limit", 10),
         }
         params = {key: value for key, value in params.items() if value}
         # make rest call
-        my_ret_val, response = self._make_rest_call("/entity/search", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/entity/search", action_result, json=params, method="post"
+        )
 
         self.debug_print(
             "_handle_entities_search",
@@ -1505,16 +1586,38 @@ class RecordedfutureConnector(BaseConnector):
         # the action for this param
         action_result = self.add_action_result(ActionResult(param))
         params = {
-            "entity_id": (UnicodeDammit(param["entity_id"]).unicode_markup if "entity_id" in param else None),
-            "entity_name": (UnicodeDammit(param["entity_name"]).unicode_markup if "entity_name" in param else None),
-            "entity_type": (UnicodeDammit(param["entity_type"]).unicode_markup if "entity_type" in param else None),
-            "timeframe": (UnicodeDammit(param["timeframe"]).unicode_markup if "timeframe" in param else "-90d"),
-            "technical_type": (UnicodeDammit(param["technical_type"]).unicode_markup if "technical_type" in param else None),
-            "source_type": (UnicodeDammit(param["source_type"]).unicode_markup if "source_type" in param else None),
+            "entity_id": (
+                UnicodeDammit(param["entity_id"]).unicode_markup if "entity_id" in param else None
+            ),
+            "entity_name": (
+                UnicodeDammit(param["entity_name"]).unicode_markup
+                if "entity_name" in param
+                else None
+            ),
+            "entity_type": (
+                UnicodeDammit(param["entity_type"]).unicode_markup
+                if "entity_type" in param
+                else None
+            ),
+            "timeframe": (
+                UnicodeDammit(param["timeframe"]).unicode_markup if "timeframe" in param else "-90d"
+            ),
+            "technical_type": (
+                UnicodeDammit(param["technical_type"]).unicode_markup
+                if "technical_type" in param
+                else None
+            ),
+            "source_type": (
+                UnicodeDammit(param["source_type"]).unicode_markup
+                if "source_type" in param
+                else None
+            ),
         }
         params = {key: value for key, value in params.items() if value}
         # make rest call
-        my_ret_val, response = self._make_rest_call("/links/search", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/links/search", action_result, json=params, method="post"
+        )
         # Handle failure
         if phantom.is_fail(my_ret_val):
             return action_result.get_status()
@@ -1542,15 +1645,29 @@ class RecordedfutureConnector(BaseConnector):
         # the action for this param
         action_result = self.add_action_result(ActionResult(param))
         params = {
-            "entity_id": (UnicodeDammit(param["entity_id"]).unicode_markup if "entity_id" in param else None),
-            "entity_name": (UnicodeDammit(param["entity_name"]).unicode_markup if "entity_name" in param else None),
-            "entity_type": (UnicodeDammit(param["entity_type"]).unicode_markup if "entity_type" in param else None),
-            "rule_types": (UnicodeDammit(param["rule_types"]).unicode_markup if "rule_types" in param else None),
+            "entity_id": (
+                UnicodeDammit(param["entity_id"]).unicode_markup if "entity_id" in param else None
+            ),
+            "entity_name": (
+                UnicodeDammit(param["entity_name"]).unicode_markup
+                if "entity_name" in param
+                else None
+            ),
+            "entity_type": (
+                UnicodeDammit(param["entity_type"]).unicode_markup
+                if "entity_type" in param
+                else None
+            ),
+            "rule_types": (
+                UnicodeDammit(param["rule_types"]).unicode_markup if "rule_types" in param else None
+            ),
             "title": (UnicodeDammit(param["title"]).unicode_markup if "title" in param else None),
         }
         params = {key: value for key, value in params.items() if value}
         # make rest call
-        my_ret_val, response = self._make_rest_call("/detection_rule/search", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/detection_rule/search", action_result, json=params, method="post"
+        )
         # Handle failure
         if phantom.is_fail(my_ret_val):
             return action_result.get_status()
@@ -1590,7 +1707,9 @@ class RecordedfutureConnector(BaseConnector):
             "links": param["links"],
         }
         # make rest call
-        my_ret_val, response = self._make_rest_call("/threat/map/actors", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/threat/map/actors", action_result, json=params, method="post"
+        )
         # Handle failure
         if phantom.is_fail(my_ret_val):
             return action_result.get_status()
@@ -1645,20 +1764,52 @@ class RecordedfutureConnector(BaseConnector):
         # the action for this param
         action_result = self.add_action_result(ActionResult(param))
         params = {
-            "entity_name": (UnicodeDammit(param["entity_name"]).unicode_markup if "entity_name" in param else None),
-            "entity_type": (UnicodeDammit(param["entity_type"]).unicode_markup if "entity_type" in param else None),
-            "entity_field": (UnicodeDammit(param["entity_field"]).unicode_markup if "entity_field" in param else None),
-            "entity_source_type": (UnicodeDammit(param["entity_source_type"]).unicode_markup if "entity_source_type" in param else None),
-            "event_id": (UnicodeDammit(param["event_id"]).unicode_markup if "event_id" in param else None),
-            "event_name": (UnicodeDammit(param["event_name"]).unicode_markup if "event_name" in param else None),
-            "event_type": (UnicodeDammit(param["event_type"]).unicode_markup if "event_type" in param else None),
-            "mitre_codes": (UnicodeDammit(param["mitre_codes"]).unicode_markup if "mitre_codes" in param else None),
-            "malware": (UnicodeDammit(param["malware"]).unicode_markup if "malware" in param else None),
-            "timestamp": (UnicodeDammit(param["timestamp"]).unicode_markup if "timestamp" in param else None),
+            "entity_name": (
+                UnicodeDammit(param["entity_name"]).unicode_markup
+                if "entity_name" in param
+                else None
+            ),
+            "entity_type": (
+                UnicodeDammit(param["entity_type"]).unicode_markup
+                if "entity_type" in param
+                else None
+            ),
+            "entity_field": (
+                UnicodeDammit(param["entity_field"]).unicode_markup
+                if "entity_field" in param
+                else None
+            ),
+            "entity_source_type": (
+                UnicodeDammit(param["entity_source_type"]).unicode_markup
+                if "entity_source_type" in param
+                else None
+            ),
+            "event_id": (
+                UnicodeDammit(param["event_id"]).unicode_markup if "event_id" in param else None
+            ),
+            "event_name": (
+                UnicodeDammit(param["event_name"]).unicode_markup if "event_name" in param else None
+            ),
+            "event_type": (
+                UnicodeDammit(param["event_type"]).unicode_markup if "event_type" in param else None
+            ),
+            "mitre_codes": (
+                UnicodeDammit(param["mitre_codes"]).unicode_markup
+                if "mitre_codes" in param
+                else None
+            ),
+            "malware": (
+                UnicodeDammit(param["malware"]).unicode_markup if "malware" in param else None
+            ),
+            "timestamp": (
+                UnicodeDammit(param["timestamp"]).unicode_markup if "timestamp" in param else None
+            ),
         }
         params = {key: value for key, value in params.items() if value}
         # make rest call
-        my_ret_val, response = self._make_rest_call("/collective-insights/detections", action_result, json=params, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/collective-insights/detections", action_result, json=params, method="post"
+        )
         # Handle failure
         if phantom.is_fail(my_ret_val):
             return action_result.get_status()
@@ -1702,7 +1853,9 @@ class RecordedfutureConnector(BaseConnector):
 
         self.debug_print(f"Sending payload: {payload}")
 
-        my_ret_val, response = self._make_rest_call("/analyst_note/fetch_notes", action_result, json=payload, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/analyst_note/fetch_notes", action_result, json=payload, method="post"
+        )
 
         # Handle failure
         if phantom.is_fail(my_ret_val):
@@ -1726,7 +1879,9 @@ class RecordedfutureConnector(BaseConnector):
         for note in notes:
             action_result.add_data(note)
 
-        action_result.set_summary({"total_notes": len(notes), "message": f"Fetched {len(notes)} analyst note(s)"})
+        action_result.set_summary(
+            {"total_notes": len(notes), "message": f"Fetched {len(notes)} analyst note(s)"}
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -1749,7 +1904,9 @@ class RecordedfutureConnector(BaseConnector):
         limit = param.get("limit", 100)
 
         if not domains_lst:
-            return action_result.set_status(phantom.APP_ERROR, "At least one domain must be provided")
+            return action_result.set_status(
+                phantom.APP_ERROR, "At least one domain must be provided"
+            )
         domains = [x.strip() for x in domains_lst.split(",") if x.strip()]
 
         # Build 'created' filter if dates provided
@@ -1782,7 +1939,9 @@ class RecordedfutureConnector(BaseConnector):
         }
 
         # make rest call
-        my_ret_val, response = self._make_rest_call("/identity/leaked-credentials", action_result, json=payload, method="post")
+        my_ret_val, response = self._make_rest_call(
+            "/identity/leaked-credentials", action_result, json=payload, method="post"
+        )
         # Handle failure
         if phantom.is_fail(my_ret_val):
             return action_result.get_status()

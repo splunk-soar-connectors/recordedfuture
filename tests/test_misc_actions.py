@@ -36,7 +36,9 @@ def test_test_connectivity_success(rf_connector, requests_mock):
 
     result = rf_connector.get_action_results()[0]
     assert result.get_status() is True
-    rf_connector.save_progress.assert_any_call("Connectivity and credentials test passed. You may now close this window")
+    rf_connector.save_progress.assert_any_call(
+        "Connectivity and credentials test passed. You may now close this window"
+    )
 
 
 def test_test_connectivity_failure(rf_connector, requests_mock):
@@ -54,7 +56,9 @@ def test_test_connectivity_failure(rf_connector, requests_mock):
 
     result = rf_connector.get_action_results()[0]
     assert result.get_status() is False
-    rf_connector.save_progress.assert_any_call("Connectivity test failed. API endpoint not reachable")
+    rf_connector.save_progress.assert_any_call(
+        "Connectivity test failed. API endpoint not reachable"
+    )
 
 
 def test_list_contexts_success(rf_connector, requests_mock):
@@ -68,7 +72,10 @@ def test_list_contexts_success(rf_connector, requests_mock):
 
     requests_mock.get(
         f"{BASE_URL}/config/triage/contexts",
-        json={"malware": {"name": "Malware", "datagroup": "malware"}, "phishing": {"name": "Phishing", "datagroup": "phishing"}},
+        json={
+            "malware": {"name": "Malware", "datagroup": "malware"},
+            "phishing": {"name": "Phishing", "datagroup": "phishing"},
+        },
         headers=JSON_HEADERS,
     )
 
@@ -88,7 +95,9 @@ def test_list_contexts_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.get(f"{BASE_URL}/config/triage/contexts", status_code=500, json={"message": "Server Error"})
+    requests_mock.get(
+        f"{BASE_URL}/config/triage/contexts", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -154,7 +163,9 @@ def test_entity_search_success(rf_connector, requests_mock):
         f"{BASE_URL}/entity/search",
         json={"data": [{"id": "ta:Lazarus", "name": "Lazarus Group"}]},
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json() == {"name": "Lazarus", "type": "ThreatActor", "limit": 5},
+        additional_matcher=lambda req: (
+            req.json() == {"name": "Lazarus", "type": "ThreatActor", "limit": 5}
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -172,7 +183,9 @@ def test_entity_search_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/entity/search", status_code=500, json={"message": "Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/entity/search", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -211,7 +224,9 @@ def test_links_search_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/links/search", status_code=500, json={"message": "Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/links/search", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
@@ -301,7 +316,9 @@ def test_fetch_analyst_notes_success(rf_connector, requests_mock):
         f"{BASE_URL}/analyst_note/fetch_notes",
         json=mocked_notes,
         headers=JSON_HEADERS,
-        additional_matcher=lambda req: req.json().get("topic") == "malware" and req.json().get("limit") == 5,
+        additional_matcher=lambda req: (
+            req.json().get("topic") == "malware" and req.json().get("limit") == 5
+        ),
     )
 
     rf_connector._handle_action(json.dumps(in_json), None)
@@ -320,7 +337,9 @@ def test_fetch_analyst_notes_api_error(rf_connector, requests_mock):
         "environment_variables": {},
     }
 
-    requests_mock.post(f"{BASE_URL}/analyst_note/fetch_notes", status_code=500, json={"message": "Server Error"})
+    requests_mock.post(
+        f"{BASE_URL}/analyst_note/fetch_notes", status_code=500, json={"message": "Server Error"}
+    )
 
     rf_connector._handle_action(json.dumps(in_json), None)
 
