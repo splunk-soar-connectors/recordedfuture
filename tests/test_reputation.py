@@ -16,7 +16,6 @@ import json
 import pytest
 from pytest_splunk_soar_connectors.models import InputJSON
 
-
 BASE_URL = "http://localhost:8089/phantom"
 JSON_HEADERS = {"Content-Type": "application/json"}
 

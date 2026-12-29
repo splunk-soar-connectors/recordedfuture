@@ -18,7 +18,6 @@ from pytest_splunk_soar_connectors import configure_connector
 
 from recordedfuture_connector import RecordedfutureConnector
 
-
 # Load pytest-splunk-soar-connectors plugin
 pytest_plugins = ["splunk-soar-connectors"]
 

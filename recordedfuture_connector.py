@@ -56,7 +56,6 @@ from phantom.action_result import ActionResult
 # noinspection PyUnresolvedReferences
 from phantom.base_connector import BaseConnector
 
-
 try:
     from phantom_common import paths
 except ImportError:

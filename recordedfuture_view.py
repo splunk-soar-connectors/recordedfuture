@@ -22,7 +22,6 @@ from datetime import datetime
 
 from recordedfuture_consts import RF_PLAYBOOK_STATUS_MAP
 
-
 APP_URL = "https://app.recordedfuture.com/live/sc/entity/%s%%3A%s"
 VULN_APP_URL = "https://app.recordedfuture.com/live/sc/entity/%s"
 

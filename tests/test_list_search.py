@@ -18,7 +18,6 @@ from pytest_splunk_soar_connectors.models import InputJSON
 
 from recordedfuture_view import list_search_results
 
-
 BASE_URL = "http://localhost:8089/phantom"
 JSON_HEADERS = {"Content-Type": "application/json"}
 
