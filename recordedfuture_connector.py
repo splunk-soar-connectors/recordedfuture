@@ -732,7 +732,7 @@ class RecordedfutureConnector(BaseConnector):
         # Params for the API call
         param_types = ["ip", "domain", "url", "hash"]
         params = {}
-        for i in param.keys():
+        for i in param:
             if i in param_types:
                 params[i] = [
                     UnicodeDammit(entry.strip()).unicode_markup
