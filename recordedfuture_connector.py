@@ -66,7 +66,7 @@ except ImportError:
     paths = _FakePaths()
 
 # Usage of the consts file is recommended
-from recordedfuture_consts import *
+import recordedfuture_consts as consts
 
 
 class RetVal(tuple):
@@ -318,7 +318,7 @@ class RecordedfutureConnector(BaseConnector):
             container_id=self.get_container_id(),
             os_id=platform.platform(),
             pkg_name="phantom",
-            pkg_version=version,
+            pkg_version=consts.version,
             requests_id=requests.__version__,
             platform_id=platform_id,
         )
@@ -342,7 +342,7 @@ class RecordedfutureConnector(BaseConnector):
                 headers=my_headers,
                 verify=config.get("recordedfuture_verify_ssl", False),
                 params=params,
-                timeout=timeout,
+                timeout=consts.timeout,
                 **kwargs,
             )
         except requests.exceptions.Timeout as e:
@@ -880,18 +880,18 @@ class RecordedfutureConnector(BaseConnector):
             return []
 
         if self.is_poll_now():
-            param["max_count"] = param.get("container_count", MAX_CONTAINERS)
+            param["max_count"] = param.get("container_count", consts.MAX_CONTAINERS)
             params["from_date"] = None
         else:
             # Different number of max containers if first run
             if self._state.get("first_run", True):
                 # set the config to _not_ first run hereafter
                 self._state["first_run"] = False
-                param["max_count"] = config.get("first_max_count", MAX_CONTAINERS)
+                param["max_count"] = config.get("first_max_count", consts.MAX_CONTAINERS)
                 self.save_progress("First time Ingestion detected.")
                 params["from_date"] = config.get("on_poll_playbook_alert_start_time")
             else:
-                param["max_count"] = config.get("max_count", MAX_CONTAINERS)
+                param["max_count"] = config.get("max_count", consts.MAX_CONTAINERS)
                 # For all the runs after tge first one we get alerts filtered by update_data instead of create_date.
                 params["last_updated_date"] = self._state.get(
                     "last_playbook_alerts_fetch_time"
@@ -899,7 +899,7 @@ class RecordedfutureConnector(BaseConnector):
 
         # Asset Settings in Asset Configuration allows a negative number
         if int(param["max_count"]) <= 0:
-            param["max_count"] = MAX_CONTAINERS
+            param["max_count"] = consts.MAX_CONTAINERS
 
         # Prepare the REST call to get all alerts within the timeframe and with status New
         params["state"] = self._state
@@ -1056,17 +1056,17 @@ class RecordedfutureConnector(BaseConnector):
             self._state["leaked_creds_consent_given"] = True
 
         if self.is_poll_now():
-            param["max_count"] = param.get("container_count", MAX_CONTAINERS)
+            param["max_count"] = param.get("container_count", consts.MAX_CONTAINERS)
         else:
             # Different number of max containers if first run
             if self._state.get("first_run", True):
                 # set the config to _not_ first run hereafter
                 self._state["first_run"] = False
-                param["max_count"] = config.get("first_max_count", MAX_CONTAINERS)
+                param["max_count"] = config.get("first_max_count", consts.MAX_CONTAINERS)
                 self.save_progress("First time Ingestion detected.")
                 filter_["created"] = {"gte": config.get("on_poll_leaked_credentials_created_after")}
             else:
-                param["max_count"] = config.get("max_count", MAX_CONTAINERS)
+                param["max_count"] = config.get("max_count", consts.MAX_CONTAINERS)
                 # For all the runs after the first one we get alerts filtered by update_data instead of create_date.
                 filter_["created"] = {
                     "gte": self._state.get("last_leaked_credentials_fetch_time")
@@ -1075,10 +1075,10 @@ class RecordedfutureConnector(BaseConnector):
 
         # Asset Settings in Asset Configuration allows a negative number
         if int(param["max_count"]) <= 0:
-            param["max_count"] = MAX_CONTAINERS
+            param["max_count"] = consts.MAX_CONTAINERS
 
         # Prepare the REST call to get all leaked creds within the timeframe
-        params["limit"] = param.get("max_count", MAX_CONTAINERS)
+        params["limit"] = param.get("max_count", consts.MAX_CONTAINERS)
         filter_["domains"] = [
             el.strip()
             for el in config.get("on_poll_leaked_credentials_domains").split(",")
@@ -1114,7 +1114,7 @@ class RecordedfutureConnector(BaseConnector):
         rule_list = [x.strip() for x in list_of_rules.split(",")]
 
         if self.is_poll_now():
-            param["max_count"] = param.get("container_count", MAX_CONTAINERS)
+            param["max_count"] = param.get("container_count", consts.MAX_CONTAINERS)
             timeframe = ""
         else:
             # Different number of max containers if first run
@@ -1122,11 +1122,11 @@ class RecordedfutureConnector(BaseConnector):
                 # set the config to _not_ first run hereafter
                 self._state["first_run"] = False
                 self._state["start_time"] = start_time
-                param["max_count"] = config.get("first_max_count", MAX_CONTAINERS)
+                param["max_count"] = config.get("first_max_count", consts.MAX_CONTAINERS)
                 self.save_progress("First time Ingestion detected.")
                 timeframe = ""
             else:
-                param["max_count"] = config.get("max_count", MAX_CONTAINERS)
+                param["max_count"] = config.get("max_count", consts.MAX_CONTAINERS)
                 # calculate time since last fetch
                 interval = ceil((start_time - self._state.get("start_time", start_time)) / 3600) + 3
                 self._state["start_time"] = start_time
@@ -1134,7 +1134,7 @@ class RecordedfutureConnector(BaseConnector):
 
         # Asset Settings in Asset Configuration allows a negative number
         if int(param["max_count"]) <= 0:
-            param["max_count"] = MAX_CONTAINERS
+            param["max_count"] = consts.MAX_CONTAINERS
 
         # Prepare the REST call to get all alerts within the timeframe and with status New
         params = {
@@ -1422,7 +1422,7 @@ class RecordedfutureConnector(BaseConnector):
                 else None
             ),
             "statuses": (
-                [RF_PLAYBOOK_STATUS_MAP.get(param["status"])] if "status" in param else None
+                [consts.RF_PLAYBOOK_STATUS_MAP.get(param["status"])] if "status" in param else None
             ),
             "priorities": (
                 [UnicodeDammit(param["priority"]).unicode_markup] if "priority" in param else None
@@ -1503,7 +1503,7 @@ class RecordedfutureConnector(BaseConnector):
         params = {
             "priority": UnicodeDammit(param.get("priority", "")).unicode_markup,
             "status": UnicodeDammit(
-                RF_PLAYBOOK_STATUS_MAP.get(param.get("status"), "")
+                consts.RF_PLAYBOOK_STATUS_MAP.get(param.get("status"), "")
             ).unicode_markup,
             "log_message": UnicodeDammit(param.get("log_message", "")).unicode_markup,
         }
@@ -1983,7 +1983,7 @@ class RecordedfutureConnector(BaseConnector):
             my_ret_val = self._handle_test_connectivity(param)
 
         elif operation_type == "intelligence":
-            omap = INTELLIGENCE_MAP
+            omap = consts.INTELLIGENCE_MAP
             _path_info_tmplt, _fields, tag, _do_quote = omap[entity_type]
             param_tag = UnicodeDammit(param[tag]).unicode_markup
             my_ret_val = self._handle_intelligence(param, param_tag, entity_type)
@@ -2081,7 +2081,7 @@ class RecordedfutureConnector(BaseConnector):
         if not isinstance(self._state, dict):
             self.debug_print("Resetting the state file with the default format")
             self._state = {"app_version": self.get_app_json().get("app_version")}
-            return self.set_status(phantom.APP_ERROR, RF_STATE_FILE_CORRUPT_ERROR)
+            return self.set_status(phantom.APP_ERROR, consts.RF_STATE_FILE_CORRUPT_ERROR)
 
         # get the asset config
         config = self.get_config()
@@ -2142,7 +2142,7 @@ if __name__ == "__main__":
         login_url = BaseConnector._get_phantom_base_url() + "login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=True, timeout=timeout)
+            r = requests.get(login_url, verify=True, timeout=consts.timeout)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -2155,7 +2155,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=True, data=data, headers=headers, timeout=timeout)
+            r2 = requests.post(
+                login_url, verify=True, data=data, headers=headers, timeout=consts.timeout
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
