@@ -1,3 +1,5 @@
-# Bug Fixes
+# Breaking Changes
 
-* Retire obsolete Python 3.9 packaging metadata.
+# Features
+
+# Bug Fixes
