@@ -1,5 +1,5 @@
 # --
-# File: __init__.py
+# This source file is __init__.py.
 #
 # Copyright (c) Recorded Future, Inc, 2019-2026
 #

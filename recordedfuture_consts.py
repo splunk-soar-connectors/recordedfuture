@@ -1,4 +1,4 @@
-# File: recordedfuture_consts.py
+# This source file is recordedfuture_consts.py.
 #
 # Copyright (c) Recorded Future, Inc, 2019-2026
 #

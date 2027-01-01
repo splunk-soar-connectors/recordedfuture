@@ -1,4 +1,4 @@
-# File: recordedfuture_connector.py
+# This source file is recordedfuture_connector.py.
 #
 # Copyright (c) Recorded Future, Inc, 2019-2026
 #
@@ -1167,9 +1167,7 @@ class RecordedfutureConnector(BaseConnector):
         # sort the containers to get the oldest first
         containers.sort(key=lambda k: k["triggered"], reverse=False)
 
-        # if necessary truncate the list of containers TODO need to fix other issue first
-        # if len(containers) > param['max_count'] + 1:
-        #     containers = containers[0:param['max_count'] + 1]
+        # TODO: Resolve the pagination issue before truncating the container list to the requested limit.
 
         return containers
 

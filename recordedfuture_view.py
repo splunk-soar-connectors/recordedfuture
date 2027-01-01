@@ -1,4 +1,4 @@
-# File: recordedfuture_view.py
+# This source file is recordedfuture_view.py.
 #
 # Copyright (c) Recorded Future, Inc, 2019-2026
 #
